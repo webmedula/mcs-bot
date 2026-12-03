@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.0 (2026-12-03)
+
+- **Menu lateral com todos os sistemas da MCS** (`public/mcs-menu.js`, igual em todos). As abas do painel aparecem no menu, embaixo de "Perguntas do ML", com o contador de pendentes; o menu antigo do topo fica escondido. Nada muda no funcionamento.
+
 ## 0.13.0 (2026-12-03)
 
 - **Padrão visual MCS.** O painel usa o mesmo visual dos outros sistemas da MCS (logo, cores e fontes da Central de Ocorrências), com o topo branco no lugar do escuro. Arquivo comum `public/mcs-tema.css`. Nada muda no funcionamento.
