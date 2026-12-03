@@ -239,6 +239,38 @@ export async function fichaComCache(itemId: string, forcar = false): Promise<Fic
   return ficha;
 }
 
+/**
+ * 0.15.0: o ML descontinuou o multiget `GET /items?ids=` (403 "Resource deprecated - client no longer allowed to
+ * consume this resource"). O substituto é `GET /items/bulk?ids=` (até 20), que responde [{ id, status_code, body }];
+ * para escolher campos, cada um leva `body.` e `status_code` vai junto. Se o bulk falhar, tenta o multiget antigo.
+ */
+export function lerLote(data: unknown): Array<{ id: string | null; status: number; body: any }> {
+  if (!Array.isArray(data)) throw new Error('leitura em lote: formato inesperado');
+  return data.map((e: any) => ({
+    id: e?.id != null ? String(e.id) : e?.body?.id != null ? String(e.body.id) : null,
+    status: Number(e?.status_code ?? e?.code),
+    body: e?.body ?? null,
+  }));
+}
+
+let bulkFunciona = true;
+async function itensEmLote(ids: string[], campos: string[]): Promise<Array<{ id: string | null; status: number; body: any }>> {
+  if (bulkFunciona) {
+    try {
+      return lerLote(await ml(`/items/bulk?ids=${ids.join(',')}&attributes=${['status_code', ...campos.map((c) => `body.${c}`)].join(',')}`));
+    } catch (err: any) {
+      logger.warn(`[ML] /items/bulk falhou, tentando o multiget antigo: ${err?.message || err}`);
+      bulkFunciona = false;
+    }
+  }
+  try {
+    return lerLote(await ml(`/items?ids=${ids.join(',')}&attributes=${campos.join(',')}`));
+  } catch (err) {
+    bulkFunciona = true; // o antigo também falhou: na próxima, volta a tentar o bulk primeiro
+    throw err;
+  }
+}
+
 /** Só título e link, em lote (multiget de 20), para mostrar o anúncio no histórico importado. */
 export async function guardarTitulos(itemIds: string[]): Promise<void> {
   const db = banco();
@@ -248,9 +280,8 @@ export async function guardarTitulos(itemIds: string[]): Promise<void> {
   for (let i = 0; i < faltam.length; i += 20) {
     const lote = faltam.slice(i, i + 20);
     try {
-      const r: any[] = await ml(`/items?ids=${lote.join(',')}&attributes=id,title,permalink`);
-      for (const x of r) {
-        const b = x?.body;
+      for (const x of await itensEmLote(lote, ['id', 'title', 'permalink'])) {
+        const b = x.status === 200 ? x.body : null;
         if (!b?.id) continue;
         db.prepare(
           `INSERT INTO produtos (plataforma, item_id, titulo, permalink, ficha_json, atualizado_em)
@@ -317,15 +348,14 @@ export const conectorMercadoLivre: Conector = {
   async situacaoDosAnuncios(itemIds) {
     const out: Record<string, string> = {};
     const ids = [...new Set(itemIds.filter(Boolean))];
-    // Multiget do ML: até 20 anúncios por chamada.
+    // Leitura em lote do ML: até 20 anúncios por chamada.
     for (let i = 0; i < ids.length; i += 20) {
       const lote = ids.slice(i, i + 20);
       try {
-        const r: any[] = await ml(`/items?ids=${lote.join(',')}&attributes=id,status`);
-        for (const x of r ?? []) {
-          if (x?.code === 200 && x.body?.id && x.body?.status) out[String(x.body.id)] = String(x.body.status);
+        for (const x of await itensEmLote(lote, ['id', 'status'])) {
+          if (x.status === 200 && x.id && x.body?.status) out[x.id] = String(x.body.status);
           // 404: anúncio apagado. Conta como fora do ar.
-          else if (x?.code === 404 && x.body?.id) out[String(x.body.id)] = 'closed';
+          else if (x.status === 404 && x.id) out[x.id] = 'closed';
         }
       } catch (err: any) {
         logger.warn(`[ML] situação dos anúncios falhou: ${err?.message || err}`);
