@@ -28,3 +28,19 @@ describe('tradução do ML', () => {
     expect(idDaPergunta(undefined)).toBeNull();
   });
 });
+
+describe('leitura em lote (/items/bulk, 0.15.0)', () => {
+  it('lê o formato novo e o antigo', async () => {
+    const { lerLote } = await import('./conector');
+    expect(lerLote([
+      { id: 'MLB1', status_code: 200, body: { id: 'MLB1', status: 'active' } },
+      { id: 'MLB2', status_code: 404, body: { message: 'not found' } },
+      { code: 200, body: { id: 'MLB3', status: 'paused' } },
+    ])).toEqual([
+      { id: 'MLB1', status: 200, body: { id: 'MLB1', status: 'active' } },
+      { id: 'MLB2', status: 404, body: { message: 'not found' } },
+      { id: 'MLB3', status: 200, body: { id: 'MLB3', status: 'paused' } },
+    ]);
+    expect(() => lerLote({ erro: 1 })).toThrow();
+  });
+});

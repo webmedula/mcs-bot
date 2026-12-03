@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.0 (2026-12-03)
+
+- **Leitura de anúncios pelo `/items/bulk`.** O Mercado Livre descontinuou o multiget `GET /items?ids=` (erro 403 "Resource deprecated - client no longer allowed to consume this resource"). Os títulos do histórico importado e a situação dos anúncios (ativo/pausado/encerrado) passam a vir de `GET /items/bulk`, com o multiget antigo só como última tentativa.
+
 ## 0.14.0 (2026-12-03)
 
 - **Menu lateral com todos os sistemas da MCS** (`public/mcs-menu.js`, igual em todos). As abas do painel aparecem no menu, embaixo de "Perguntas do ML", com o contador de pendentes; o menu antigo do topo fica escondido. Nada muda no funcionamento.
