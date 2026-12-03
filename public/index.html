@@ -4,34 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MCS Bot · Perguntas</title>
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="stylesheet" href="/mcs-tema.css">
 <style>
+  /* Cores, fontes e topo: /mcs-tema.css (padrão visual MCS). Nomes locais apontam para ele. */
   :root {
-    --marca: #ff5400; --marca-escura: #c74100; --marca-hover: #a83600; --marca-clara: #fff1e8; --anel: #ff7a33;
-    --topo: #17191f; --topo-texto: #c9ccd3;
-    --fundo: #f4f5f7; --cartao: #fff; --texto: #1b1f27; --suave: #5f6673; --borda: #e3e5e9;
-    --azul: #2357d9; --azul-claro: #e8eefc; --verde: #176b3d; --verde-claro: #e5f5ec;
-    --amarelo: #8a5700; --amarelo-claro: #fff4dc; --vermelho: #c0392b; --vermelho-claro: #fdecea;
-    --sombra: 0 1px 2px rgba(16,24,40,.05), 0 1px 3px rgba(16,24,40,.06);
+    --marca: var(--mcs-laranja); --marca-escura: var(--mcs-marca); --marca-hover: var(--mcs-marca-escura); --marca-clara: var(--mcs-marca-clara); --anel: var(--mcs-laranja);
+    --topo: var(--mcs-texto);
+    --fundo: var(--mcs-fundo); --cartao: var(--mcs-cartao); --texto: var(--mcs-texto); --suave: var(--mcs-suave); --borda: var(--mcs-borda);
+    --azul: var(--mcs-info); --azul-claro: var(--mcs-info-claro); --verde: var(--mcs-ok); --verde-claro: var(--mcs-ok-claro);
+    --amarelo: var(--mcs-aviso); --amarelo-claro: var(--mcs-aviso-claro); --vermelho: var(--mcs-erro); --vermelho-claro: var(--mcs-erro-claro);
+    --sombra: var(--mcs-sombra);
   }
   * { box-sizing: border-box; }
   html { scroll-padding-top: 80px; }
   button, a, summary { transition: background-color .15s ease, border-color .15s ease, color .15s ease; }
   :focus-visible { outline: 2px solid var(--anel); outline-offset: 2px; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
-  body { margin: 0; font: 15px/1.5 "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fundo); color: var(--texto); }
+  body { font-size: 15px; line-height: 1.5; }
   a { color: var(--marca-escura); }
-  header { background: var(--topo); padding: 10px 16px; display: flex; gap: 20px; align-items: center; flex-wrap: wrap; position: sticky; top: 0; z-index: 5; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-  .marca { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .marca img { height: 34px; display: block; }
-  .marca span { color: #fff; font-weight: 600; font-size: 14px; letter-spacing: .3px; border-left: 1px solid #3a3e48; padding-left: 10px; }
-  nav { display: flex; gap: 2px; flex-wrap: wrap; }
-  nav button { background: none; border: 0; padding: 8px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 14px; color: var(--topo-texto); }
-  nav button:hover { color: #fff; background: rgba(255,255,255,.06); }
-  nav button.ativo { background: var(--marca-escura); color: #fff; font-weight: 600; }
-  .contador { background: #fff; color: var(--marca-escura); border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 4px; font-weight: 700; }
-  nav button:not(.ativo) .contador { background: var(--marca-escura); color: #fff; }
-  #topo-direita { margin-left: auto; display: flex; gap: 12px; align-items: center; color: var(--topo-texto); font-size: 12px; }
-  #topo-direita button { background: none; border: 1px solid #3a3e48; color: var(--topo-texto); border-radius: 6px; padding: 4px 10px; cursor: pointer; font: inherit; }
+  .contador { background: var(--mcs-marca); color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 2px; font-weight: 700; }
+  #topo-direita button { background: #fff; border: 1px solid var(--mcs-campo); color: var(--texto); border-radius: 8px; padding: 6px 12px; cursor: pointer; font: inherit; }
+  #topo-direita button:hover { background: var(--fundo); }
   .status-ml { display: inline-flex; align-items: center; gap: 12px; cursor: default; }
   .ponto { width: 8px; height: 8px; border-radius: 50%; background: #888; display: inline-block; }
   .ponto.ok { background: #2ecc71; } .ponto.erro { background: #e74c3c; } .ponto.atencao { background: #f1c40f; }
@@ -44,7 +38,7 @@
   .etiqueta.verde { background: var(--verde-claro); color: var(--verde); }
   .etiqueta.amarela { background: var(--amarelo-claro); color: var(--amarelo); }
   .etiqueta.vermelha { background: var(--vermelho-claro); color: var(--vermelho); }
-  .etiqueta.cinza { background: #eef0f3; color: var(--suave); }
+  .etiqueta.cinza { background: #f1ebe6; color: var(--suave); }
   .pergunta { font-size: 17px; font-weight: 600; margin: 6px 0 8px; }
   .suave { color: var(--suave); font-size: 13px; }
   textarea, input, select { width: 100%; font: inherit; padding: 9px 11px; border: 1px solid var(--borda); border-radius: 8px; background: #fff; color: var(--texto); }
@@ -52,10 +46,10 @@
   textarea { min-height: 84px; resize: vertical; }
   label { display: block; font-size: 13px; color: var(--suave); margin: 10px 0 4px; }
   button.acao { font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 8px; border: 1px solid var(--borda); background: #fff; cursor: pointer; color: var(--texto); }
-  button.acao:hover { border-color: #c8ccd3; }
+  button.acao:hover { border-color: var(--mcs-campo); }
   button.principal { background: var(--marca-escura); border-color: var(--marca-escura); color: #fff; font-weight: 600; }
   button.principal:hover { background: var(--marca-hover); border-color: var(--marca-hover); }
-  button.acao:disabled { opacity: 1; background: #eef0f3; border-color: var(--borda); color: #5f6673; cursor: not-allowed; font-weight: 500; }
+  button.acao:disabled { opacity: 1; background: #f1ebe6; border-color: var(--borda); color: var(--suave); cursor: not-allowed; font-weight: 500; }
   button.acao[aria-busy=true] { cursor: progress; }
   .vazio { text-align: center; color: var(--suave); padding: 40px 0; }
   .vazio b { display: block; font-size: 17px; color: var(--texto); margin-bottom: 4px; }
@@ -69,7 +63,7 @@
   .filtros { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
   .filtros button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--borda); background: #fff; cursor: pointer; color: var(--suave); }
   .filtros button.ativo { background: var(--texto); border-color: var(--texto); color: #fff; }
-  .card-pergunta { border-left: 4px solid #d0d4da; }
+  .card-pergunta { border-left: 4px solid var(--mcs-campo); }
   .card-pergunta.pronta { border-left-color: var(--verde); }
   .card-pergunta.ia { border-left-color: var(--azul); }
   .card-pergunta.humano { border-left-color: #f1c40f; }
@@ -86,7 +80,7 @@
   details summary b { color: var(--texto); }
   h3 { margin: 18px 0 10px; }
   #entrar { max-width: 380px; margin: 10vh auto; text-align: center; }
-  #entrar .logo-login { background: var(--topo); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  #entrar .logo-login { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
   #entrar .logo-login img { max-width: 220px; width: 100%; }
   .vg-topo { display: flex; gap: 12px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-bottom: 4px; }
   .vg-topo h2 { margin: 0; font-size: 22px; }
@@ -104,7 +98,7 @@
   .vg-card .acao { margin-top: 6px; }
   .var { font-size: 13px; font-weight: 600; }
   .var.bom { color: var(--verde); } .var.ruim { color: var(--vermelho); } .var.neutro { color: var(--suave); font-weight: 500; }
-  .pilha { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #eef0f3; width: 100%; margin-top: 6px; }
+  .pilha { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #f1ebe6; width: 100%; margin-top: 6px; }
   .pilha > span { display: block; height: 100%; }
   .legenda { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: 12px; color: var(--suave); margin-top: 6px; }
   .legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; }
@@ -147,14 +141,13 @@
   .opcao small { display: block; color: var(--suave); }
   .joinhas { display: inline-flex; gap: 4px; margin-left: auto; }
   .joinha { font: inherit; font-size: 16px; line-height: 1; width: 36px; height: 32px; border-radius: 8px; border: 1px solid var(--borda); background: #fff; cursor: pointer; filter: grayscale(1); opacity: .7; }
-  .joinha:hover { opacity: 1; border-color: #c8ccd3; }
+  .joinha:hover { opacity: 1; border-color: var(--mcs-campo); }
   .joinha.sel { filter: none; opacity: 1; }
   .joinha.bom.sel { background: var(--verde-claro); border-color: var(--verde); }
   .joinha.ruim.sel { background: var(--vermelho-claro); border-color: var(--vermelho); }
   @media (max-width: 760px) { .joinha { width: 44px; height: 44px; } }
   #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--topo); color: #fff; padding: 10px 16px; border-radius: 10px; display: none; z-index: 30; max-width: 90vw; box-shadow: 0 8px 24px rgba(0,0,0,.2); }
 </style>
-<link rel="icon" type="image/png" href="/favicon.png">
 </head>
 <body>
 <div id="entrar" class="cartao" style="display:none">
@@ -169,9 +162,10 @@
 </div>
 
 <div id="app" style="display:none">
-  <header>
-    <a class="marca" href="/"><img src="/logo.png" alt="MCS Brasil"><span>Bot de perguntas</span></a>
-    <nav aria-label="Seções do painel">
+  <header class="mcs-topo">
+    <a class="mcs-logo" href="/"><img src="/logo.png" alt="MCS Brasil" width="500" height="125"></a>
+    <span class="mcs-sistema">Bot de perguntas</span>
+    <nav class="mcs-menu" aria-label="Seções do painel">
       <button data-aba="visao">Visão geral</button>
       <button data-aba="pendentes" class="ativo">Pendentes <span id="n-pendentes"></span></button>
       <button data-aba="frequentes" title="Perguntas frequentes">Frequentes</button>
@@ -180,7 +174,7 @@
       <button data-aba="memoria" title="O que o bot aprendeu com as correções da equipe">Memória</button>
       <button data-aba="conexao">Conexão</button>
     </nav>
-    <div id="topo-direita"><span class="status-ml" id="status-ml"></span><span id="rodape-versao"></span><button onclick="sair()" aria-label="Sair do painel">Sair</button></div>
+    <div id="topo-direita" class="mcs-topo-dir"><span class="status-ml" id="status-ml"></span><span id="rodape-versao"></span><button onclick="sair()" aria-label="Sair do painel">Sair</button></div>
   </header>
   <main id="conteudo"></main>
 </div>
@@ -387,7 +381,7 @@ async function telaVisao() {
   h += `<div class="secao">Indicadores do bot</div><div class="vg-grade">
     <div class="vg-card"><div class="rotulo">Perguntas com sugestão do bot</div><div class="valor">${pctTxt(bot.cobertura)} <small>${num(bot.pronta + bot.ia)} de ${num(bot.analisadas)}</small></div>
       ${bot.analisadas ? `<div class="pilha"><span style="width:${(bot.pronta / bot.analisadas) * 100}%;background:var(--verde)"></span><span style="width:${(bot.ia / bot.analisadas) * 100}%;background:var(--azul)"></span></div>
-      <div class="legenda"><span><i style="background:var(--verde)"></i>Resposta pronta ${num(bot.pronta)}</span><span><i style="background:var(--azul)"></i>IA ${num(bot.ia)}</span><span><i style="background:#eef0f3;border:1px solid var(--borda)"></i>Precisou de pessoa ${num(bot.semSugestao)}</span></div>` : '<span class="var neutro">aparece conforme chegam perguntas novas</span>'}</div>
+      <div class="legenda"><span><i style="background:var(--verde)"></i>Resposta pronta ${num(bot.pronta)}</span><span><i style="background:var(--azul)"></i>IA ${num(bot.ia)}</span><span><i style="background:#f1ebe6;border:1px solid var(--borda)"></i>Precisou de pessoa ${num(bot.semSugestao)}</span></div>` : '<span class="var neutro">aparece conforme chegam perguntas novas</span>'}</div>
     ${(() => { const av = a.avaliacoes, n = av.bot + av.iguais + av.gobots;
       return n ? `<div class="vg-card"><div class="rotulo">Bot empata ou ganha do Gobots</div><div class="valor">${pctTxt(av.nossaMelhorOuIgual)} <small>de ${num(n)} avaliadas</small></div>
         <span class="suave">${num(av.bot)} bot melhor · ${num(av.iguais)} iguais · ${num(av.gobots)} Gobots melhor</span>
