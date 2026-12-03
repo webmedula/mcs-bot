@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 (2026-12-03)
+
+- **Padrão visual MCS.** O painel usa o mesmo visual dos outros sistemas da MCS (logo, cores e fontes da Central de Ocorrências), com o topo branco no lugar do escuro. Arquivo comum `public/mcs-tema.css`. Nada muda no funcionamento.
+
 ## 0.12.0 (2026-11-15)
 
 - **Saúde do produto.** Nova leitura para o Gerente IA, `GET /api/saude-produtos?desde=AAAA-MM-DD&ate=AAAA-MM-DD` (com `x-api-key` = `BOT_API_KEY`): perguntas recebidas no período por anúncio, com o SKU (da ficha), a contagem por assunto e os grupos de perguntas parecidas que se repetem no mesmo anúncio. Pergunta repetida sobre medida, compatibilidade ou o que vem no kit costuma ser informação que falta no anúncio. O **mcs-gerente** (v1.6) junta isso com as reclamações da Central e a nota do anúncio num relatório mensal por produto. Não leva quem perguntou.
