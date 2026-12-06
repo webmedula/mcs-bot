@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.1 (2026-12-05)
+
+- **Menu lateral em novos grupos.** As telas da Análise saem do grupo "Mercado Livre" e ficam soltas em três grupos: Vendas ML (Hoje, Operação, Desempenho, Promoções, Acompanhamento), Produtos e estoque (Reposição, Compras, Custos) e Crescimento (Radar de produtos, Vídeos, Recriar anúncios). Cada item abre a Análise já na tela certa. Só muda `public/mcs-menu.js`; nada muda no funcionamento.
+
 ## 0.15.0 (2026-12-03)
 
 - **Leitura de anúncios pelo `/items/bulk`.** O Mercado Livre descontinuou o multiget `GET /items?ids=` (erro 403 "Resource deprecated - client no longer allowed to consume this resource"). Os títulos do histórico importado e a situação dos anúncios (ativo/pausado/encerrado) passam a vir de `GET /items/bulk`, com o multiget antigo só como última tentativa.
