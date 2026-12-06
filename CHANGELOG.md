@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.15.2 (2026-12-06)
+
+- **Botão "Perguntar à IA"** no pé do menu lateral (`mcs-menu.js` v2.1.1, visual no `mcs-tema.css`): abre ao lado o chat do Gerente IA, que explica a tela e dá dicas com os dados. Login do chat = e-mail e senha da Central de Ocorrências. Nada muda no funcionamento do bot.
+
 ## 0.15.1 (2026-12-05)
 
 - **Menu lateral em novos grupos.** As telas da Análise saem do grupo "Mercado Livre" e ficam soltas em três grupos: Vendas ML (Hoje, Operação, Desempenho, Promoções, Acompanhamento), Produtos e estoque (Reposição, Compras, Custos) e Crescimento (Radar de produtos, Vídeos, Recriar anúncios). Cada item abre a Análise já na tela certa. Só muda `public/mcs-menu.js`; nada muda no funcionamento.
