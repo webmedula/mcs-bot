@@ -110,6 +110,25 @@ function migrar(banco: DatabaseSync): void {
       PRIMARY KEY (plataforma, comprador_id)
     );
 
+    -- 0.16.0: perguntas feitas no chat do site (mcs.ind.br) e o que a IA respondeu.
+    CREATE TABLE IF NOT EXISTS site_conversas (
+      id              INTEGER PRIMARY KEY AUTOINCREMENT,
+      -- Conversa anônima (número sorteado no navegador): agrupa as mensagens, não identifica ninguém.
+      sessao          TEXT NOT NULL,
+      pagina          TEXT,
+      produto_codigo  TEXT,
+      produto_nome    TEXT,
+      item_id         TEXT,
+      pergunta        TEXT NOT NULL,
+      resposta        TEXT,
+      precisa_humano  INTEGER NOT NULL DEFAULT 0,
+      motivo          TEXT,
+      modelo          TEXT,
+      criada_em       TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_site_sessao ON site_conversas(sessao);
+    CREATE INDEX IF NOT EXISTS idx_site_criada ON site_conversas(criada_em);
+
     -- Chave/valor: login do ML, progresso da importação, últimos erros.
     CREATE TABLE IF NOT EXISTS estado (
       chave  TEXT PRIMARY KEY,

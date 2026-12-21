@@ -66,6 +66,10 @@ export const config = {
   /** Id do modelo. Vazio = escolhe sozinho um Claude Sonnet (na Anthropic ou no catálogo do OpenRouter). */
   iaModelo: process.env.ASSISTENTE_MODELO || process.env.IA_MODELO || process.env.ANTHROPIC_MODEL || '',
   iaMaxTokens: numero(process.env.IA_MAX_TOKENS, 800),
+
+  // ---------- Chat do site (mcs.ind.br), 0.16.0 ----------
+  /** Teto de perguntas do chat do site respondidas pela IA em 24 h (protege o gasto com IA). */
+  siteLimiteDia: numero(process.env.SITE_LIMITE_DIA, 400),
 };
 
 export function mlConfigurado(): boolean {

@@ -172,6 +172,7 @@
       <button data-aba="prontas" title="Respostas prontas e regras da loja">Respostas prontas</button>
       <button data-aba="comparar">Respondidas</button>
       <button data-aba="memoria" title="O que o bot aprendeu com as correções da equipe">Memória</button>
+      <button data-aba="site" title="Perguntas feitas no chat do site mcs.ind.br">Chat do site</button>
       <button data-aba="conexao">Conexão</button>
     </nav>
     <div id="topo-direita" class="mcs-topo-dir"><span class="status-ml" id="status-ml"></span><span id="rodape-versao"></span><button onclick="sair()" aria-label="Sair do painel">Sair</button></div>
@@ -300,7 +301,7 @@ async function mostrar(nome, silencioso) {
   if (!silencioso) $('#conteudo').innerHTML = '<p class="vazio">Carregando…</p>';
   try {
     await carregarEstado();
-    const telas = { visao: telaVisao, pendentes: telaPendentes, frequentes: telaFrequentes, prontas: telaProntas, comparar: telaComparar, memoria: telaMemoria, conexao: telaConexao };
+    const telas = { visao: telaVisao, pendentes: telaPendentes, frequentes: telaFrequentes, prontas: telaProntas, comparar: telaComparar, memoria: telaMemoria, site: telaSite, conexao: telaConexao };
     $('#conteudo').innerHTML = await telas[nome]();
   } catch (e) { $('#conteudo').innerHTML = `<div class="aviso vermelho">${esc(e.message)}</div>`; }
 }
@@ -672,6 +673,35 @@ async function telaProntas() {
       ${formPronta(r)}</details></div>`;
   }
   return h;
+}
+
+// 0.16.0: chat do site mcs.ind.br.
+async function telaSite() {
+  const [d, regras] = await Promise.all([api('/api/painel/site?dias=30'), api('/api/regras-do-site')]);
+  window._regrasSitePadrao = regras.padrao;
+  let h = `<div class="cartao"><b>Chat do site (mcs.ind.br)</b>
+    <p class="explica">O visitante pergunta no balão do site e a IA responde com o que o bot já sabe: ficha do anúncio do ML (medidas, compatibilidade), respostas já dadas, correções da Memória e as regras abaixo. Quando ela não tem certeza, o site mostra o botão do WhatsApp com a conversa pronta.</p>
+    <div class="linha"><span class="etiqueta">${d.perguntas} pergunta(s) em ${d.dias} dias</span><span class="etiqueta">${d.conversas} conversa(s)</span>
+      <span class="etiqueta ${d.precisaramDeHumano ? 'vermelha' : ''}">${d.precisaramDeHumano} passada(s) para a equipe</span></div></div>`;
+  h += `<div class="cartao"><b>Regras do site</b>
+    <p class="explica">Valem só no chat do site e vencem as regras da loja (que são do Mercado Livre): pagamento, frete, troca, atendimento. Mudar aqui muda as respostas na hora.</p>
+    <textarea id="regras-site" style="min-height:220px">${esc(regras.texto)}</textarea>
+    <div class="linha" style="margin-top:8px"><button class="acao principal" onclick="salvarRegrasSite()">Salvar regras do site</button>
+      <button class="acao" onclick="if (confirm('Trocar pelo texto inicial? (só salva ao clicar em Salvar)')) $('#regras-site').value = window._regrasSitePadrao || ''">Voltar ao texto inicial</button></div></div>`;
+  if (!d.lista.length) return h + '<p class="vazio">Ninguém perguntou no chat do site nos últimos 30 dias.</p>';
+  h += '<h3>Conversas recentes</h3>';
+  for (const c of d.lista) {
+    h += `<div class="cartao"><div class="linha entre"><span><b>${c.produto ? esc(c.produto.nome || c.produto.codigo) : esc(c.pagina || 'Site')}</b>
+        ${c.produto ? `<span class="suave"> · cód. ${esc(c.produto.codigo)}${c.produto.itemId ? ` · ${esc(c.produto.itemId)}` : ''}</span>` : ''}</span>
+        <span>${c.precisaHumano ? '<span class="etiqueta vermelha">passou para a equipe</span> ' : ''}<span class="suave">${haQuanto(c.ultima)}</span></span></div>
+      ${c.mensagens.map((m) => `<div style="margin-top:8px"><div><b>Visitante:</b> ${esc(m.pergunta)}</div>
+        <div><b>IA:</b> ${esc(m.resposta || '')}</div>${m.precisaHumano && m.motivo ? `<div class="suave">Por quê: ${esc(m.motivo)}</div>` : ''}</div>`).join('')}</div>`;
+  }
+  return h;
+}
+async function salvarRegrasSite() {
+  try { await api('/api/regras-do-site', { metodo: 'PUT', corpo: { texto: $('#regras-site').value } }); toast('Regras do site salvas. O chat já usa o texto novo.'); }
+  catch (e) { toast(e.message); }
 }
 
 async function salvarRegras() {
