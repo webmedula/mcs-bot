@@ -34,6 +34,7 @@ import {
   votarSugestao,
 } from '../nucleo/servico';
 import { conversasDoSite, gravarRegrasDoSite, lerRegrasDoSite, REGRAS_SITE_PADRAO, responderNoSite } from '../nucleo/site';
+import { simularResposta } from '../nucleo/simular';
 import { VERSAO } from '../versao';
 
 function erro(reply: any, err: any, codigo = 400) {
@@ -242,6 +243,14 @@ export async function rotasApi(app: FastifyInstance): Promise<void> {
     });
 
     /** Testa uma pergunta inventada: qual resposta pronta casaria e qual assunto. */
+    // 0.17.0: simulador (ML ou site), sem enviar nem gravar nada.
+    p.post('/api/simular', async (req, reply) => {
+      try {
+        return await simularResposta((req.body ?? {}) as any);
+      } catch (err) {
+        return erro(reply, err);
+      }
+    });
     p.post('/api/respostas-prontas/testar', async (req) => {
       const { texto, itemId } = (req.body ?? {}) as { texto?: string; itemId?: string };
       const c = encontrarRespostaPronta(String(texto ?? ''), itemId ? String(itemId).toUpperCase() : null);

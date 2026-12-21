@@ -136,7 +136,8 @@ function respostasAnteriores(p: Pergunta): Array<{ pergunta: string; resposta: s
     .all(p.plataforma, p.itemId, p.id) as any[]).map((l) => ({ pergunta: l.texto, resposta: l.resposta }));
 }
 
-export async function sugerirComIa(p: Pergunta, ficha: FichaDoProduto | null): Promise<Sugestao> {
+/** `contar` = false no simulador do painel: teste não soma uso nas correções. */
+export async function sugerirComIa(p: Pergunta, ficha: FichaDoProduto | null, contar = true): Promise<Sugestao> {
   if (!iaConfigurada()) {
     return { texto: null, origem: 'nenhuma', prontaId: null, confianca: null, motivo: 'Nenhuma resposta pronta casou e a IA não está configurada.' };
   }
@@ -166,7 +167,7 @@ export async function sugerirComIa(p: Pergunta, ficha: FichaDoProduto | null): P
   ].join('\n');
 
   const { texto, modelo } = await completar(SISTEMA, usuario);
-  contarUsoDasCorrecoes(memoria.ids);
+  if (contar) contarUsoDasCorrecoes(memoria.ids);
   const j = lerJsonDaIa(texto);
   if (!j) return { texto: null, origem: 'nenhuma', prontaId: null, confianca: null, motivo: `A IA (${modelo}) respondeu fora do formato.` };
   if (j.precisaHumano || !j.resposta) {

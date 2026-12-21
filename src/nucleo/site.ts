@@ -160,7 +160,7 @@ function respostasJaDadas(itemId: string): Array<{ p: string; r: string }> {
 }
 
 /** Pergunta "de mentira" só para buscar na memória as correções que valem para este anúncio/tema. */
-function perguntaParaMemoria(texto: string, itemId: string | null): Pergunta {
+export function perguntaParaMemoria(texto: string, itemId: string | null): Pergunta {
   return {
     id: -1, plataforma: 'mercadolivre', idExterno: 'site', itemId, texto, compradorId: null, criadaEm: null,
     status: 'pendente', assunto: classificarAssunto(texto), resposta: null, respondidaEm: null, respondidaPor: null,
@@ -225,7 +225,8 @@ export function montarPedidoParaIa(ped: PedidoDoSite, ficha: FichaDoProduto | nu
   ].filter((x) => x !== '').join('\n');
 }
 
-export async function responderNoSite(ped: PedidoDoSite): Promise<RespostaDoSite> {
+/** `registrar` = false no simulador do painel: não entra nas conversas nem no limite do dia. */
+export async function responderNoSite(ped: PedidoDoSite, registrar = true): Promise<RespostaDoSite> {
   const pergunta = String(ped.pergunta || '').trim().slice(0, 1000);
   const sessao = String(ped.sessao || '').replace(/[^\w-]/g, '').slice(0, 40) || 'sem-sessao';
   if (!pergunta) throw new Error('Falta a pergunta.');
@@ -235,7 +236,7 @@ export async function responderNoSite(ped: PedidoDoSite): Promise<RespostaDoSite
   let r: RespostaDoSite & { modelo?: string };
   if (!iaConfigurada()) {
     r = { resposta: NAO_DEU, precisaHumano: true, motivo: 'IA não configurada no mcs-bot.', produtos: [] };
-  } else if (contarHoje() >= config.siteLimiteDia) {
+  } else if (registrar && contarHoje() >= config.siteLimiteDia) {
     r = { resposta: NAO_DEU, precisaHumano: true, motivo: `Limite de ${config.siteLimiteDia} perguntas do site em 24 h atingido (SITE_LIMITE_DIA).`, produtos: [] };
   } else {
     let ficha: FichaDoProduto | null = null;
@@ -269,7 +270,7 @@ export async function responderNoSite(ped: PedidoDoSite): Promise<RespostaDoSite
     }
   }
 
-  banco()
+  if (registrar) banco()
     .prepare(
       `INSERT INTO site_conversas (sessao, pagina, produto_codigo, produto_nome, item_id, pergunta, resposta, precisa_humano, motivo, modelo, criada_em)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
