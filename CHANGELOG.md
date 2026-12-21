@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.0 (2026-12-21)
+
+- **Aba "Testar resposta".** Escreva uma pergunta, escolha Mercado Livre ou Chat do site e, se quiser, o anúncio (MLB...) e o preço no site: o painel mostra a resposta que o bot daria, de onde veio (resposta pronta ou IA), a confiança e o motivo. Usa o mesmo caminho das respostas de verdade, mas não envia nada, não grava pergunta nem conversa e não conta uso das correções. Rota `POST /api/simular` (login do painel).
+
 ## 0.16.0 (2026-12-21)
 
 - **Chat do site (mcs.ind.br).** Nova rota `POST /api/site/perguntar` (com `x-api-key` = `BOT_API_KEY`), chamada pelo site quando o visitante pergunta no balão "Tire sua dúvida". A IA responde com o que o bot já sabe do Mercado Livre (ficha do anúncio: atributos, compatibilidade e descrição; respostas já dadas no anúncio; correções da Memória; regras da loja; respostas prontas), mas com o **preço do site** e as **Regras do site** (pagamento, frete, troca, atendimento), que vencem as do ML. Pode indicar o WhatsApp; quando não tem certeza, marca "passar para a equipe" e o site mostra o botão do WhatsApp com a conversa. Nada é enviado ao ML.

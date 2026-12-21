@@ -171,6 +171,7 @@
       <button data-aba="frequentes" title="Perguntas frequentes">Frequentes</button>
       <button data-aba="prontas" title="Respostas prontas e regras da loja">Respostas prontas</button>
       <button data-aba="comparar">Respondidas</button>
+      <button data-aba="testar" title="Ver como o bot responderia uma pergunta, no ML ou no site">Testar resposta</button>
       <button data-aba="memoria" title="O que o bot aprendeu com as correções da equipe">Memória</button>
       <button data-aba="site" title="Perguntas feitas no chat do site mcs.ind.br">Chat do site</button>
       <button data-aba="conexao">Conexão</button>
@@ -301,7 +302,7 @@ async function mostrar(nome, silencioso) {
   if (!silencioso) $('#conteudo').innerHTML = '<p class="vazio">Carregando…</p>';
   try {
     await carregarEstado();
-    const telas = { visao: telaVisao, pendentes: telaPendentes, frequentes: telaFrequentes, prontas: telaProntas, comparar: telaComparar, memoria: telaMemoria, site: telaSite, conexao: telaConexao };
+    const telas = { visao: telaVisao, pendentes: telaPendentes, frequentes: telaFrequentes, prontas: telaProntas, comparar: telaComparar, memoria: telaMemoria, testar: telaTestar, site: telaSite, conexao: telaConexao };
     $('#conteudo').innerHTML = await telas[nome]();
   } catch (e) { $('#conteudo').innerHTML = `<div class="aviso vermelho">${esc(e.message)}</div>`; }
 }
@@ -673,6 +674,52 @@ async function telaProntas() {
       ${formPronta(r)}</details></div>`;
   }
   return h;
+}
+
+// 0.17.0: simulador. Nada é enviado nem gravado.
+let ultimoTeste = { canal: 'ml', texto: '', itemId: '', precoSite: '' };
+async function telaTestar() {
+  const t = ultimoTeste;
+  return `<div class="cartao"><b>Testar resposta</b>
+    <p class="explica">Escreva uma pergunta e veja o que o bot responderia, do mesmo jeito que responde de verdade (resposta pronta, ficha do anúncio, memória e regras). Nada é enviado ao Mercado Livre nem aparece no site.</p>
+    <form onsubmit="rodarTeste(event)">
+      <div class="linha" style="gap:18px;margin-bottom:10px">
+        <label class="linha" style="color:var(--texto)"><input type="radio" name="canal" value="ml" style="width:auto" ${t.canal === 'ml' ? 'checked' : ''} onchange="trocarCanalTeste()"> Mercado Livre</label>
+        <label class="linha" style="color:var(--texto)"><input type="radio" name="canal" value="site" style="width:auto" ${t.canal === 'site' ? 'checked' : ''} onchange="trocarCanalTeste()"> Chat do site (mcs.ind.br)</label>
+      </div>
+      <label for="teste-pergunta">Pergunta</label>
+      <textarea id="teste-pergunta" required maxlength="2000" placeholder="Ex.: serve no Volvo FH 2015?">${esc(t.texto)}</textarea>
+      <div class="grade2" style="margin-top:8px">
+        <div><label for="teste-anuncio">Anúncio do ML (opcional)</label><input id="teste-anuncio" placeholder="MLB1234567890" value="${esc(t.itemId)}"></div>
+        <div id="teste-preco-caixa" ${t.canal === 'site' ? '' : 'hidden'}><label for="teste-preco">Preço no site (opcional)</label><input id="teste-preco" inputmode="decimal" placeholder="Ex.: 89,90" value="${esc(t.precoSite)}"></div>
+      </div>
+      <div class="linha" style="margin-top:10px"><button class="acao principal" type="submit" id="teste-botao">Ver resposta</button>
+        <span class="suave">Gasta uma chamada de IA quando nenhuma resposta pronta casa.</span></div>
+    </form></div>
+    <div id="teste-saida"></div>`;
+}
+function trocarCanalTeste() {
+  const site = document.querySelector('input[name=canal]:checked')?.value === 'site';
+  $('#teste-preco-caixa').hidden = !site;
+}
+async function rodarTeste(ev) {
+  ev.preventDefault();
+  const canal = document.querySelector('input[name=canal]:checked')?.value || 'ml';
+  ultimoTeste = { canal, texto: $('#teste-pergunta').value, itemId: $('#teste-anuncio').value.trim(), precoSite: $('#teste-preco')?.value.trim() || '' };
+  const preco = Number(ultimoTeste.precoSite.replace(/\./g, '').replace(',', '.'));
+  await ocupado($('#teste-botao'), 'Pensando…', async () => {
+    try {
+      const r = await api('/api/simular', { metodo: 'POST', corpo: { canal, texto: ultimoTeste.texto, itemId: ultimoTeste.itemId || null, precoSite: preco > 0 ? preco : null } });
+      const origem = { pronta: 'Resposta pronta', ia: 'IA', nenhuma: 'Sem resposta', site: 'IA do site' }[r.origem] || r.origem;
+      $('#teste-saida').innerHTML = `<div class="cartao"><div class="linha entre"><b>${r.canal === 'site' ? 'No chat do site' : 'No Mercado Livre'} o bot responderia:</b>
+          <span><span class="etiqueta">${esc(origem)}</span>${r.precisaHumano ? ' <span class="etiqueta vermelha">' + (r.canal === 'site' ? 'mostra o botão do WhatsApp' : 'precisa de uma pessoa') + '</span>' : ''}${r.confianca != null ? ` <span class="suave">confiança ${Math.round(r.confianca * 100)}%</span>` : ''}</span></div>
+        ${r.resposta ? `<p style="white-space:pre-wrap;font-size:1.05rem;margin:12px 0">${esc(r.resposta)}</p>` : '<p class="suave" style="margin:12px 0">Nenhum texto: no ML esta pergunta ficaria para uma pessoa responder.</p>'}
+        <div class="suave">Por quê: ${esc(r.motivo || '')}</div>
+        <div class="suave">Assunto: ${esc(r.assunto)}${r.anuncio ? ` · Anúncio ${esc(r.anuncio.itemId)}${r.anuncio.titulo ? ` (${esc(r.anuncio.titulo)})` : ''}${r.anuncio.sku ? ` · SKU ${esc(r.anuncio.sku)}` : ''}` : ''}</div>
+        ${(r.avisos || []).map((a) => `<div class="aviso amarelo" style="margin-top:8px">${esc(a)}</div>`).join('')}
+        <p class="explica" style="margin-top:10px">Resposta errada? Corrija pela aba Memória, por uma resposta pronta${r.canal === 'site' ? ' ou pelas Regras do site (aba Chat do site)' : ''}, e teste de novo.</p></div>`;
+    } catch (e) { $('#teste-saida').innerHTML = `<div class="aviso vermelho">${esc(e.message)}</div>`; }
+  });
 }
 
 // 0.16.0: chat do site mcs.ind.br.
