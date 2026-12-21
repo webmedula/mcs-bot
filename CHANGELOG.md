@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.0 (2026-12-21)
+
+- **Chat do site (mcs.ind.br).** Nova rota `POST /api/site/perguntar` (com `x-api-key` = `BOT_API_KEY`), chamada pelo site quando o visitante pergunta no balão "Tire sua dúvida". A IA responde com o que o bot já sabe do Mercado Livre (ficha do anúncio: atributos, compatibilidade e descrição; respostas já dadas no anúncio; correções da Memória; regras da loja; respostas prontas), mas com o **preço do site** e as **Regras do site** (pagamento, frete, troca, atendimento), que vencem as do ML. Pode indicar o WhatsApp; quando não tem certeza, marca "passar para a equipe" e o site mostra o botão do WhatsApp com a conversa. Nada é enviado ao ML.
+- **Aba "Chat do site"** no painel: conversas dos últimos 30 dias (as que passaram para a equipe em vermelho) e o texto das Regras do site, editável.
+- Env nova opcional: `SITE_LIMITE_DIA` (padrão 400 perguntas do site em 24 h; acima disso o chat manda para o WhatsApp sem gastar IA).
+
 ## 0.15.2 (2026-12-06)
 
 - **Botão "Perguntar à IA"** no pé do menu lateral (`mcs-menu.js` v2.1.1, visual no `mcs-tema.css`): abre ao lado o chat do Gerente IA, que explica a tela e dá dicas com os dados. Login do chat = e-mail e senha da Central de Ocorrências. Nada muda no funcionamento do bot.

@@ -33,6 +33,7 @@ import {
   sincronizarPendentes,
   votarSugestao,
 } from '../nucleo/servico';
+import { conversasDoSite, gravarRegrasDoSite, lerRegrasDoSite, REGRAS_SITE_PADRAO, responderNoSite } from '../nucleo/site';
 import { VERSAO } from '../versao';
 
 function erro(reply: any, err: any, codigo = 400) {
@@ -221,6 +222,16 @@ export async function rotasApi(app: FastifyInstance): Promise<void> {
       return { ...r, pendentesAtualizadas: reaplicarRespostasProntas() };
     });
 
+    // 0.16.0: chat do site.
+    p.get('/api/painel/site', async (req) => conversasDoSite(Math.min(180, Number((req.query as any).dias) || 30)));
+    p.get('/api/regras-do-site', async () => ({ texto: lerRegrasDoSite(), padrao: REGRAS_SITE_PADRAO }));
+    p.put('/api/regras-do-site', async (req, reply) => {
+      try {
+        return { texto: gravarRegrasDoSite(String(((req.body ?? {}) as any).texto ?? '')) };
+      } catch (err) {
+        return erro(reply, err);
+      }
+    });
     p.get('/api/regras-da-loja', async () => ({ texto: lerRegrasDaLoja(), padrao: REGRAS_PADRAO }));
     p.put('/api/regras-da-loja', async (req, reply) => {
       try {
@@ -267,6 +278,14 @@ export async function rotasApi(app: FastifyInstance): Promise<void> {
   // ---------- Leitura para outros sistemas (Gerente IA), com x-api-key ----------
   app.register(async (p) => {
     p.addHook('preHandler', exigirApiKey);
+    // 0.16.0: o site (mcs.ind.br) pergunta aqui o que o visitante escreveu no chat.
+    p.post('/api/site/perguntar', async (req, reply) => {
+      try {
+        return await responderNoSite((req.body ?? {}) as any);
+      } catch (err) {
+        return erro(reply, err);
+      }
+    });
     p.get('/api/estado', async () => {
       const pendentes = listarPerguntas({ status: 'pendente', limite: 50 }).map((x) => ({
         pergunta: x.texto,
